@@ -15,6 +15,10 @@ public class GetCommand implements Command {
     @Override
     public void execute() {
         String value = store.get(key);
-        System.out.println("Value: " + value);
+        if (value == null) {
+            System.out.println(Thread.currentThread().getName() + " GET: " + key + " -> NOT FOUND");
+        } else {
+            System.out.println(Thread.currentThread().getName() + " GET: " + key + " -> " + value);
+        }
     }
 }

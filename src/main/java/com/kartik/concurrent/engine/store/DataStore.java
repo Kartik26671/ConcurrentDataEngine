@@ -1,24 +1,24 @@
 package com.kartik.concurrent.engine.store;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class DataStore {
 
-    private final Map<String, String> data = new HashMap<>();
+    private final ConcurrentHashMap<String, String> map = new ConcurrentHashMap<>();
 
-    // SET operation
     public void set(String key, String value) {
-        data.put(key, value);
+        map.put(key, value);
+        System.out.println(Thread.currentThread().getName() + " SET: " + key + " -> " + value);
     }
 
-    // GET operation
     public String get(String key) {
-        return data.get(key);
+        String value = map.get(key);
+        System.out.println(Thread.currentThread().getName() + " GET: " + key + " -> " + value);
+        return value;
     }
 
-    // DELETE operation
     public void delete(String key) {
-        data.remove(key);
+        map.remove(key);
+        System.out.println(Thread.currentThread().getName() + " DELETE: " + key);
     }
 }
