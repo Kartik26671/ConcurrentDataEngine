@@ -1,14 +1,18 @@
 package com.kartik.concurrent.engine.parser;
 
 import com.kartik.concurrent.engine.command.*;
-import com.kartik.concurrent.engine.store.DataStore;
+import com.kartik.concurrent.engine.service.TransactionService;
+import com.kartik.concurrent.engine.store.AccountStore;
+
 
 public class CommandParser {
 
-    private final DataStore store;
+    private final AccountStore store;
+    private final TransactionService transactionService;
 
-    public CommandParser(DataStore store) {
+    public CommandParser(AccountStore store, TransactionService transactionService) {
         this.store = store;
+        this.transactionService = transactionService;
     }
 
     public Command parse(String input) {
@@ -18,14 +22,14 @@ public class CommandParser {
 
         switch (commandType) {
 
-            case "SET":
-                return new SetCommand(store, parts[1], parts[2]);
+            case "CREATE":
+                return new CreateAccountCommand(store, parts[1], Long.parseLong(parts[2]));
 
-            case "GET":
-                return new GetCommand(store, parts[1]);
-
-            case "DELETE":
-                return new DeleteCommand(store, parts[1]);
+            case "TRANSFER":
+                String txnId = "TXN-" + System.nanoTime();
+                return new TransferCommand(transactionService, txnId, parts[1], parts[2], Long.parseLong(parts[3]));
+            case "BALANCE":
+                return new BalanceCommand(store, parts[1]);
 
             default:
                 throw new IllegalArgumentException("Invalid command");
